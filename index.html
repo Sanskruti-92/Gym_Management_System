@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitZone Elite | Gym Management</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="logo">FIT<span>ZONE</span><small>ELITE FITNESS CLUB</small></div>
+    <p class="nav-title">MENU</p>
+
+    <button class="nav active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
+    <button class="nav" onclick="showPage('members',this)">♙ Members</button>
+    <button class="nav" onclick="showPage('attendance',this)">◷ Attendance</button>
+    <button class="nav" onclick="showPage('payments',this)">₹ Payments</button>
+    <button class="nav" onclick="showPage('plans',this)">♧ Membership Plans</button>
+    <button class="nav" onclick="showPage('reports',this)">▤ Reports</button>
+    <div class="sidebar-bottom"></div>
+</aside>
+
+<main class="main">
+
+<!-- TOP HEADER -->
+<header class="topbar">
+    <div>
+        <p class="welcome">WELCOME BACK, ADMIN</p>
+        <h2 id="pageTitle">Dashboard Overview</h2>
+    </div>
+    <div class="top-right"></div>
+</header>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page">
+
+    <div class="hero">
+        <div>
+            <span class="tag">FITZONE ELITE MANAGEMENT</span>
+            <h1>Build Stronger.<br><span>Manage Smarter.</span></h1>
+            <p>Manage your gym operations from one powerful dashboard.</p>
+            <button class="primary" onclick="showPage('members')">+ Add New Member</button>
+        </div>
+        <div class="hero-icon">🏋️</div>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-icon orange">♙</div>
+            <p>Total Members</p>
+            <h2 id="totalMembers">0</h2>
+            <small>Registered members</small>
+        </div>
+        <div class="stat">
+            <div class="stat-icon green">✓</div>
+            <p>Active Members</p>
+            <h2 id="activeMembers">0</h2>
+            <small>Currently active</small>
+        </div>
+        <div class="stat">
+            <div class="stat-icon blue">₹</div>
+            <p>Total Revenue</p>
+            <h2 id="revenue">₹0</h2>
+            <small>Recorded payments</small>
+        </div>
+        <div class="stat">
+            <div class="stat-icon purple">◷</div>
+            <p>Today's Attendance</p>
+            <h2 id="todayAttendance">0</h2>
+            <small>Members checked in</small>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="panel">
+            <div class="panel-head">
+                <div>
+                    <h3>Revenue Overview</h3>
+                    <p>Monthly payment activity</p>
+                </div>
+                <span class="tag">THIS YEAR</span>
+            </div>
+            <canvas id="revenueChart"></canvas>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <div>
+                    <h3>Membership Status</h3>
+                    <p>Member distribution</p>
+                </div>
+            </div>
+            <div class="donut" id="donut">
+                <div>
+                    <h2 id="donutTotal">0</h2>
+                    <small>Members</small>
+                </div>
+            </div>
+            <div class="legend">
+                <p><i class="dot green-bg"></i> Active <b id="legendActive">0</b></p>
+                <p><i class="dot red-bg"></i> Expired <b id="legendExpired">0</b></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h3>Recent Members</h3>
+                <p>Latest registrations</p>
+            </div>
+            <button class="outline" onclick="showPage('members')">View All →</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>MEMBER</th><th>PHONE</th><th>PLAN</th><th>EXPIRY DATE</th><th>STATUS</th></tr>
+                </thead>
+                <tbody id="recentMembers"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- MEMBERS -->
+<section id="members" class="page hidden">
+
+    <p class="page-description">Register and manage your gym members.</p>
+
+    <div class="panel">
+        <h3>Register New Member</h3>
+        <form id="memberForm" class="form-grid">
+            <input id="memberName" placeholder="Full Name" required>
+            <input id="memberPhone" placeholder="Phone Number" required>
+            <input id="memberEmail" type="email" placeholder="Email Address">
+            <select id="memberPlan">
+                <option value="500">Monthly Plan - ₹500</option>
+                <option value="1300">3 Months Plan - ₹1,300</option>
+                <option value="2400">6 Months Plan - ₹2,400</option>
+                <option value="4500">Yearly Plan - ₹4,500</option>
+            </select>
+            <button class="primary" type="submit">+ Register Member</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h3>All Members</h3>
+                <p>Member details and membership status</p>
+            </div>
+            <input class="search" id="memberSearch" placeholder="Search members..." oninput="renderMembers()">
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>MEMBER</th><th>PHONE</th><th>PLAN</th><th>EXPIRY</th><th>STATUS</th><th>ACTION</th></tr>
+                </thead>
+                <tbody id="memberTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- ATTENDANCE -->
+<section id="attendance" class="page hidden">
+
+    <p class="page-description">Track daily gym visits and check-ins.</p>
+
+    <div class="panel">
+        <h3>Mark Attendance</h3>
+        <div class="form-grid">
+            <select id="attendanceMember"></select>
+            <button class="primary" onclick="markAttendance()">✓ Check In Member</button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h3>Attendance History</h3>
+                <p>Daily check-in records</p>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>MEMBER</th><th>DATE</th><th>TIME</th><th>STATUS</th></tr>
+                </thead>
+                <tbody id="attendanceTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- PAYMENTS -->
+<section id="payments" class="page hidden">
+
+    <p class="page-description">Manage gym membership payments.</p>
+
+    <div class="panel">
+        <h3>Record New Payment</h3>
+        <form id="paymentForm" class="form-grid">
+            <select id="paymentMember" required></select>
+            <input id="paymentAmount" type="number" min="1" placeholder="Amount (₹)" required>
+            <select id="paymentMethod">
+                <option>Cash</option>
+                <option>UPI</option>
+                <option>Card</option>
+                <option>Bank Transfer</option>
+            </select>
+            <button class="primary" type="submit">+ Record Payment</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h3>Payment History</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>MEMBER</th><th>AMOUNT</th><th>METHOD</th><th>DATE</th></tr>
+                </thead>
+                <tbody id="paymentTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- MEMBERSHIP PLANS -->
+<section id="plans" class="page hidden">
+
+    <p class="page-description">Available fitness membership packages.</p>
+
+    <div class="plan-grid">
+
+        <div class="plan-card">
+            <span>01 / STARTER</span>
+            <h2>₹500</h2>
+            <p>Per Month</p>
+            <hr>
+            <p>✓ Gym access</p>
+            <p>✓ Basic equipment</p>
+            <p>✓ General workout</p>
+            <button class="outline" onclick="choosePlan(500)">Select Plan</button>
+        </div>
+
+        <div class="plan-card featured">
+            <span>02 / POPULAR</span>
+            <h2>₹1,300</h2>
+            <p>3 Months</p>
+            <hr>
+            <p>✓ Full gym access</p>
+            <p>✓ Equipment access</p>
+            <p>✓ Fitness guidance</p>
+            <button class="primary" onclick="choosePlan(1300)">Select Plan</button>
+        </div>
+
+        <div class="plan-card">
+            <span>03 / PREMIUM</span>
+            <h2>₹2,400</h2>
+            <p>6 Months</p>
+            <hr>
+            <p>✓ Full gym access</p>
+            <p>✓ Personal guidance</p>
+            <p>✓ Fitness tracking</p>
+            <button class="outline" onclick="choosePlan(2400)">Select Plan</button>
+        </div>
+
+        <div class="plan-card">
+            <span>04 / ELITE</span>
+            <h2>₹4,500</h2>
+            <p>12 Months</p>
+            <hr>
+            <p>✓ Full gym access</p>
+            <p>✓ Priority support</p>
+            <p>✓ Fitness guidance</p>
+            <button class="outline" onclick="choosePlan(4500)">Select Plan</button>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- REPORTS -->
+<section id="reports" class="page hidden">
+
+    <p class="page-description">Summary of gym business performance.</p>
+
+    <div class="stats">
+        <div class="stat">
+            <p>Total Registrations</p>
+            <h2 id="reportMembers">0</h2>
+        </div>
+        <div class="stat">
+            <p>Total Collection</p>
+            <h2 id="reportRevenue">₹0</h2>
+        </div>
+        <div class="stat">
+            <p>Attendance Records</p>
+            <h2 id="reportAttendance">0</h2>
+        </div>
+        <div class="stat">
+            <p>Expired Members</p>
+            <h2 id="reportExpired">0</h2>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Export Data</h3>
+        <p>Download your gym member records as a CSV file.</p>
+        <button class="primary" onclick="exportMembers()">↓ Download Member Report</button>
+    </div>
+
+</section>
+
+</main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
